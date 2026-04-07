@@ -1,15 +1,31 @@
 /* ===========================
-   egg.js - 알 & 에일리언 시스템
+   egg.js - 외계인 아기 & 성체 시스템
    =========================== */
+
+const BABY_IMAGES = [];
+const ALIEN_IMAGES = [];
+
+for (let i = 1; i <= 5; i++) {
+  const babyImg = new Image();
+  babyImg.src = `assets/babies/baby${i}.png`;
+  BABY_IMAGES.push(babyImg);
+
+  const alienImg = new Image();
+  alienImg.src = `assets/aliens/alien${i}.png`;
+  ALIEN_IMAGES.push(alienImg);
+}
 
 class Egg {
   constructor(id, owner) {
     this.id = id;
     this.owner = owner;       // Player 참조
-    this.hatchTimer = 30000;  // 30초 부화
+    this.hatchTimer = 30000;  // 30초 각성
     this.hatched = false;
-    this.hatching = false;    // 부화 애니메이션 중
+    this.hatching = false;    // 각성 애니메이션 중
     this.hatchAnimTimer = 0;
+
+    // 랜덤으로 자신의 속성 이미지 인덱스 배정 (0~4)
+    this.imageIndex = Math.floor(Math.random() * 5);
 
     // 비주얼
     this.wobble = 0;
@@ -85,55 +101,22 @@ class Egg {
       ctx.shadowBlur = 12 + intensity * 18;
     }
 
-    // 알 몸체
-    const eggGrad = ctx.createRadialGradient(-2, -2, 1, 0, 0, eggRadius);
-    if (this.hatchTimer < 5000) {
-      // 부화 임박: 빨간 빛
-      eggGrad.addColorStop(0, '#ff8888');
-      eggGrad.addColorStop(0.6, '#cc4444');
-      eggGrad.addColorStop(1, '#881111');
-    } else if (this.hatchTimer < 15000) {
-      // 중간: 주황색
-      eggGrad.addColorStop(0, '#ffe0b0');
-      eggGrad.addColorStop(0.5, '#f0c080');
-      eggGrad.addColorStop(1, '#cc9050');
+    // 아기 이미지 렌더링
+    const imgSize = 28; // 필요한 크기로 조절
+    const babyImg = BABY_IMAGES[this.imageIndex];
+    if (babyImg && babyImg.complete) {
+        ctx.drawImage(babyImg, -imgSize / 2, -imgSize / 2, imgSize, imgSize);
     } else {
-      // 평상시
-      eggGrad.addColorStop(0, '#fffde8');
-      eggGrad.addColorStop(0.5, '#f5e6ca');
-      eggGrad.addColorStop(1, '#d4b896');
-    }
-
-    ctx.beginPath();
-    ctx.ellipse(0, 0, eggRadius * 0.8, eggRadius, 0, 0, Math.PI * 2);
-    ctx.fillStyle = eggGrad;
-    ctx.fill();
-    ctx.strokeStyle = this.hatchTimer < 5000 ? '#ff3333' : '#b89a70';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // 부화 임박 시 균열 표시
-    if (this.hatchTimer < 8000) {
-      ctx.strokeStyle = '#333';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(-2, -eggRadius * 0.3);
-      ctx.lineTo(1, 0);
-      ctx.lineTo(-1, eggRadius * 0.3);
-      ctx.stroke();
-
-      if (this.hatchTimer < 4000) {
+        // 이미지가 로드되지 않았을 경우 임시 원형 표시
         ctx.beginPath();
-        ctx.moveTo(2, -eggRadius * 0.5);
-        ctx.lineTo(-1, -eggRadius * 0.1);
-        ctx.lineTo(3, eggRadius * 0.2);
-        ctx.stroke();
-      }
+        ctx.arc(0, 0, imgSize / 2, 0, Math.PI * 2);
+        ctx.fillStyle = '#ccc';
+        ctx.fill();
     }
 
     ctx.restore();
 
-    // 타이머 표시 (알 위에 큰 글자로)
+    // 타이머 표시 (아기 위에 큰 글자로)
     const remaining = this.getRemainingSeconds();
     ctx.font = '8px "Press Start 2P"';
     ctx.textAlign = 'center';

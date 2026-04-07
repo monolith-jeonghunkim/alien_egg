@@ -384,21 +384,28 @@ const Game = (() => {
       p.draw(ctx, camX, camY);
     }
 
-    // 부화된 에일리언 표시
+    // 부화된 에일리언 (각성 성체) 표시
     for (const egg of eggs) {
       if (!egg.hatched || !egg.owner) continue;
       if (egg.hatchAnimTimer > 0) {
         egg.hatchAnimTimer -= 16;
         const sx = egg.owner.x - camX;
         const sy = egg.owner.y - camY;
-        const scale = Math.min(1, (2500 - egg.hatchAnimTimer) / 500);
+        const scale = Math.min(1.5, (2500 - egg.hatchAnimTimer) / 500); // 1.5배로 크게 표시
         ctx.save();
-        ctx.translate(sx, sy - 30);
+        ctx.translate(sx, sy - 40);
         ctx.scale(scale, scale);
-        ctx.font = '28px serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('👾', 0, 0);
+        
+        const alienImg = ALIEN_IMAGES[egg.imageIndex];
+        const imgSize = 48;
+        if (alienImg && alienImg.complete) {
+            ctx.drawImage(alienImg, -imgSize / 2, -imgSize / 2, imgSize, imgSize);
+        } else {
+            ctx.font = '28px serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('👾', 0, 0);
+        }
         ctx.restore();
       }
     }

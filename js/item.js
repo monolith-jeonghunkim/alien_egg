@@ -21,9 +21,9 @@ const ITEM_TYPES = [
   },
   {
     id: 'curse_egg',
-    name: '저주의 알',
-    icon: '🥚',
-    description: '알이 하나 생겼다...',
+    name: '저주의 아기',
+    icon: '👶',
+    description: '아기가 한 명 더 생겼다...',
     color: '#e94560',
     apply: null  // game.js에서 별도 처리
   },

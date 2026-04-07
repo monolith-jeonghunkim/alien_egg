@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="description" content="쯔꾸르 스타일 레트로 범퍼카 서바이벌 게임 - 에일리언 알을 피하라!">
+  <meta name="description" content="쯔꾸르 스타일 레트로 범퍼카 서바이벌 게임 - 외계인 아기을 피하라!">
   <meta name="theme-color" content="#e94560">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <title>에일리언 알 돌리기</title>
+  <title>외계인 아기 돌리기</title>
 </head>
 <body>
   <!-- ===== 시작 화면 ===== -->
@@ -21,15 +21,15 @@
       <div class="title-bg-animation"></div>
       <div class="title-content">
         <div class="title-egg-anim">
-          <span class="egg-icon bounce">🥚</span>
+          <span class="egg-icon bounce">👶</span>
           <span class="alien-icon peek">👾</span>
         </div>
         <h1 class="game-title">에일리언<br><span class="title-accent">알 돌리기</span></h1>
-        <p class="title-subtitle">30초 안에 알을 넘겨라!</p>
+        <p class="title-subtitle">30초 안에 아기를 넘겨라!</p>
         <div class="title-info">
           <span>👥 20명</span>
           <span>🎮 4라운드</span>
-          <span>🥚 4개의 알</span>
+          <span>👶 4명의 아기</span>
         </div>
         <button id="btn-start" class="rpg-btn rpg-btn-primary">
           <span class="btn-icon">▶</span> 게임 시작
@@ -48,7 +48,7 @@
       <div class="how-to-content">
         <div class="how-section">
           <h3>🎯 목표</h3>
-          <p>에일리언 알을 남에게 넘기고, 부화를 피하라!</p>
+          <p>외계인 아기을 남에게 넘기고, 부화를 피하라!</p>
         </div>
         <div class="how-section">
           <h3>🕹️ 조작</h3>
@@ -56,16 +56,16 @@
           <p>모바일: 화면 터치 조이스틱</p>
         </div>
         <div class="how-section">
-          <h3>🥚 알 규칙</h3>
-          <p>• 충돌하면 알이 상대에게 이동</p>
-          <p>• 알을 받으면 3초간 이동 금지</p>
-          <p>• 30초 후 알이 부화! (에일리언 등장)</p>
+          <h3>👶 아기 규칙</h3>
+          <p>• 충돌하면 아기가 상대에게 이동</p>
+          <p>• 아기를 받으면 3초간 이동 금지</p>
+          <p>• 30초 후 아기가 부화! (에일리언 등장)</p>
         </div>
         <div class="how-section">
           <h3>🎁 아이템</h3>
           <p>• 🛡️ 반사 실드 - 알 반사</p>
           <p>• ⚡ 스피드업 - 속도 2배</p>
-          <p>• 🥚 저주의 알 - 알 추가 생성</p>
+          <p>• 👶 저주의 알 - 알 추가 생성</p>
           <p>• 🔄 리버스 - 조작 반전</p>
         </div>
         <button id="btn-how-back" class="rpg-btn rpg-btn-primary">돌아가기</button>
@@ -80,7 +80,7 @@
     <div id="hud">
       <div id="hud-round" class="hud-item">라운드 1/4</div>
       <div id="hud-timer" class="hud-item timer-urgent">30</div>
-      <div id="hud-eggs" class="hud-item">🥚 ×0</div>
+      <div id="hud-eggs" class="hud-item">👶 ×0</div>
       <div id="hud-item-active" class="hud-item hud-item-slot"></div>
     </div>
     <!-- 모바일 조이스틱 -->

@@ -31,7 +31,7 @@ const UI = (() => {
     }
 
     if (hudEggs && player) {
-      hudEggs.textContent = `🥚 ×${player.eggs.length}`;
+      hudEggs.textContent = `👶 ×${player.eggs.length}`;
     }
 
     if (hudItemActive && player) {
