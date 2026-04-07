@@ -1,0 +1,843 @@
+/* ===========================
+   에일리언 알 돌리기 - 쯔꾸르 스타일
+   =========================== */
+
+/* ----- CSS Variables ----- */
+:root {
+  /* 쯔꾸르 컬러 팔레트 */
+  --bg-dark: #0f0e17;
+  --bg-medium: #1a1a2e;
+  --bg-light: #16213e;
+  --primary: #e94560;
+  --primary-glow: #ff6b81;
+  --secondary: #0f3460;
+  --accent: #53d8fb;
+  --accent-green: #4ecca3;
+  --gold: #ffd700;
+  --silver: #c0c0c0;
+  --bronze: #cd7f32;
+  --text: #eaeaea;
+  --text-dim: #8892a4;
+  --text-dark: #2a2a3e;
+  --danger: #ff4757;
+  --warning: #ffa502;
+
+  /* 쯔꾸르 윈도우 */
+  --rpg-border-outer: #1a1a5e;
+  --rpg-border-inner: #4a4ae0;
+  --rpg-bg: rgba(0, 0, 80, 0.92);
+  --rpg-bg-gradient: linear-gradient(180deg, rgba(20, 20, 100, 0.95) 0%, rgba(0, 0, 60, 0.95) 100%);
+
+  /* 폰트 */
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-ui: 'Press Start 2P', monospace;
+
+  /* 사이즈 */
+  --hud-height: 48px;
+}
+
+/* ----- Reset & Base ----- */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-dark);
+  color: var(--text);
+  font-family: var(--font-pixel);
+  -webkit-font-smoothing: none;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+/* ----- Screen System ----- */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* ----- 타이틀 화면 ----- */
+#screen-title {
+  background: var(--bg-dark);
+  overflow: hidden;
+}
+
+.title-container {
+  position: relative;
+  text-align: center;
+  z-index: 2;
+}
+
+.title-bg-animation {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 20% 80%, rgba(233, 69, 96, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(83, 216, 251, 0.1) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, rgba(15, 52, 96, 0.3) 0%, transparent 60%);
+  animation: bgPulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes bgPulse {
+  0% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+/* 별 반짝임 배경 */
+.title-bg-animation::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 10% 15%, #fff 50%, transparent 50%),
+    radial-gradient(2px 2px at 30% 45%, #fff 50%, transparent 50%),
+    radial-gradient(2px 2px at 55% 25%, #fff 50%, transparent 50%),
+    radial-gradient(2px 2px at 70% 65%, #fff 50%, transparent 50%),
+    radial-gradient(2px 2px at 85% 35%, #fff 50%, transparent 50%),
+    radial-gradient(2px 2px at 15% 75%, #fff 50%, transparent 50%),
+    radial-gradient(2px 2px at 45% 85%, #fff 50%, transparent 50%),
+    radial-gradient(2px 2px at 90% 80%, #fff 50%, transparent 50%),
+    radial-gradient(1px 1px at 25% 55%, rgba(255,255,255,0.6) 50%, transparent 50%),
+    radial-gradient(1px 1px at 60% 10%, rgba(255,255,255,0.6) 50%, transparent 50%),
+    radial-gradient(1px 1px at 75% 90%, rgba(255,255,255,0.6) 50%, transparent 50%),
+    radial-gradient(1px 1px at 40% 35%, rgba(255,255,255,0.6) 50%, transparent 50%);
+  animation: twinkle 3s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  0% { opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+.title-content {
+  position: relative;
+  z-index: 2;
+}
+
+.title-egg-anim {
+  font-size: 64px;
+  margin-bottom: 16px;
+  position: relative;
+  display: inline-block;
+}
+
+.egg-icon {
+  display: inline-block;
+}
+
+.bounce {
+  animation: eggBounce 1.2s ease-in-out infinite;
+}
+
+@keyframes eggBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.alien-icon {
+  position: absolute;
+  right: -30px;
+  top: -10px;
+  font-size: 32px;
+  opacity: 0;
+  animation: alienPeek 3s ease-in-out infinite;
+}
+
+@keyframes alienPeek {
+  0%, 70%, 100% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  80%, 90% { opacity: 1; transform: translate(5px, -5px) scale(1); }
+}
+
+.game-title {
+  font-family: var(--font-pixel);
+  font-size: 36px;
+  line-height: 1.5;
+  color: var(--text);
+  text-shadow:
+    0 0 10px var(--primary),
+    0 0 20px var(--primary),
+    4px 4px 0 var(--text-dark);
+  margin-bottom: 12px;
+}
+
+.title-accent {
+  color: var(--primary);
+  font-size: 42px;
+}
+
+.title-subtitle {
+  font-size: 12px;
+  color: var(--accent);
+  margin-bottom: 24px;
+  text-shadow: 0 0 8px var(--accent);
+  animation: subtitleGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes subtitleGlow {
+  0% { text-shadow: 0 0 4px var(--accent); opacity: 0.8; }
+  100% { text-shadow: 0 0 16px var(--accent), 0 0 32px var(--accent); opacity: 1; }
+}
+
+.title-info {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-bottom: 32px;
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.title-info span {
+  background: var(--rpg-bg);
+  padding: 6px 12px;
+  border: 2px solid var(--rpg-border-inner);
+  border-radius: 4px;
+}
+
+/* ----- RPG 버튼 ----- */
+.rpg-btn {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  padding: 14px 32px;
+  border: none;
+  cursor: pointer;
+  display: block;
+  width: 280px;
+  margin: 10px auto;
+  position: relative;
+  transition: all 0.15s;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.rpg-btn-primary {
+  background: linear-gradient(180deg, #5555ff 0%, #3333cc 50%, #2222aa 100%);
+  color: #fff;
+  border: 3px solid #8888ff;
+  border-bottom-color: #111188;
+  border-right-color: #111188;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.3),
+    0 4px 0 #111166,
+    0 6px 8px rgba(0,0,0,0.4);
+}
+
+.rpg-btn-primary:hover {
+  background: linear-gradient(180deg, #6666ff 0%, #4444dd 50%, #3333bb 100%);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.4),
+    0 6px 0 #111166,
+    0 8px 12px rgba(0,0,0,0.5);
+}
+
+.rpg-btn-primary:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.2),
+    0 1px 0 #111166;
+}
+
+.rpg-btn-secondary {
+  background: linear-gradient(180deg, #555566 0%, #333344 50%, #222233 100%);
+  color: #ccc;
+  border: 3px solid #777788;
+  border-bottom-color: #111122;
+  border-right-color: #111122;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.2),
+    0 4px 0 #111122,
+    0 6px 8px rgba(0,0,0,0.3);
+}
+
+.rpg-btn-secondary:hover {
+  background: linear-gradient(180deg, #666677 0%, #444455 50%, #333344 100%);
+  transform: translateY(-2px);
+}
+
+.rpg-btn-secondary:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 1px 0 #111122;
+}
+
+.btn-icon {
+  margin-right: 8px;
+}
+
+/* ----- RPG 윈도우 ----- */
+.rpg-window {
+  background: var(--rpg-bg-gradient);
+  border: 4px solid var(--rpg-border-inner);
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 4px var(--rpg-border-outer),
+    inset 0 0 30px rgba(0, 0, 100, 0.3),
+    0 8px 32px rgba(0, 0, 0, 0.6);
+  padding: 24px 32px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.rpg-window-title {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 20px;
+  text-shadow: 0 0 8px var(--gold);
+  position: relative;
+}
+
+.rpg-window-title::after {
+  content: '';
+  display: block;
+  width: 80%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--rpg-border-inner), transparent);
+  margin: 8px auto 0;
+}
+
+/* ----- 게임 방법 화면 ----- */
+.how-to-window {
+  max-width: 500px;
+}
+
+.how-to-content {
+  font-size: 10px;
+  line-height: 2;
+}
+
+.how-section {
+  margin-bottom: 16px;
+  padding: 12px;
+  background: rgba(0, 0, 60, 0.5);
+  border: 1px solid rgba(74, 74, 224, 0.3);
+  border-radius: 4px;
+}
+
+.how-section h3 {
+  font-size: 12px;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.how-section p {
+  color: var(--text-dim);
+  margin-bottom: 2px;
+}
+
+/* ----- 게임 화면 ----- */
+#screen-game {
+  background: #000;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ----- HUD ----- */
+#hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--hud-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 16px;
+  background: linear-gradient(180deg, rgba(0,0,40,0.95) 0%, rgba(0,0,40,0.7) 80%, transparent 100%);
+  z-index: 20;
+  font-size: 11px;
+}
+
+.hud-item {
+  background: var(--rpg-bg);
+  border: 2px solid var(--rpg-border-inner);
+  padding: 6px 14px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+#hud-timer {
+  font-size: 18px;
+  min-width: 60px;
+  text-align: center;
+  color: var(--accent);
+  transition: color 0.3s, text-shadow 0.3s;
+}
+
+#hud-timer.timer-urgent {
+  color: var(--danger);
+  text-shadow: 0 0 8px var(--danger);
+  animation: timerPulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes timerPulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.15); }
+}
+
+.hud-item-slot {
+  min-width: 40px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.hud-item-slot:empty {
+  display: none;
+}
+
+/* ----- 조이스틱 ----- */
+#joystick-zone {
+  position: fixed;
+  bottom: 30px;
+  left: 30px;
+  width: 140px;
+  height: 140px;
+  z-index: 25;
+  display: none;
+}
+
+@media (pointer: coarse) {
+  #joystick-zone {
+    display: block;
+  }
+}
+
+#joystick-base {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 3px solid rgba(255, 255, 255, 0.15);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#joystick-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.3), rgba(255,255,255,0.08));
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  position: absolute;
+  transition: none;
+}
+
+/* ----- 오버레이 ----- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.overlay.active {
+  display: flex;
+}
+
+/* 카운트다운 */
+#overlay-countdown .countdown-text {
+  font-family: var(--font-pixel);
+  font-size: 72px;
+  color: var(--gold);
+  text-shadow:
+    0 0 20px var(--gold),
+    0 0 40px rgba(255, 215, 0, 0.5),
+    4px 4px 0 var(--text-dark);
+  animation: countPop 0.5s ease-out;
+}
+
+@keyframes countPop {
+  0% { transform: scale(2); opacity: 0; }
+  50% { transform: scale(0.9); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 스턴 오버레이 */
+.overlay-stun {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.stun-text {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  color: #ffcc00;
+  text-shadow: 0 0 10px #ffcc00;
+  animation: stunBlink 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes stunBlink {
+  0% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* 알 부화 오버레이 */
+.overlay-hatch {
+  background: rgba(100, 0, 0, 0.6);
+  animation: hatchFlash 0.15s ease-in-out 5 alternate;
+}
+
+@keyframes hatchFlash {
+  0% { background: rgba(255, 0, 0, 0.5); }
+  100% { background: rgba(100, 0, 0, 0.3); }
+}
+
+.hatch-content {
+  text-align: center;
+}
+
+.hatch-alien {
+  font-size: 96px;
+  animation: alienAppear 0.6s cubic-bezier(0.17, 0.67, 0.29, 1.6);
+}
+
+@keyframes alienAppear {
+  0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+.hatch-text {
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  color: var(--danger);
+  text-shadow: 0 0 16px var(--danger), 0 0 32px var(--danger);
+  margin-top: 16px;
+  animation: hatchTextShake 0.1s linear infinite;
+}
+
+@keyframes hatchTextShake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
+}
+
+/* 아이템 알림 */
+.item-notify {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--gold);
+  background: var(--rpg-bg);
+  border: 2px solid var(--rpg-border-inner);
+  padding: 10px 20px;
+  border-radius: 4px;
+  z-index: 30;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  text-shadow: 0 0 6px var(--gold);
+}
+
+.item-notify.show {
+  opacity: 1;
+  animation: itemNotifyIn 0.4s ease-out;
+}
+
+@keyframes itemNotifyIn {
+  0% { transform: translateX(-50%) translateY(20px); opacity: 0; }
+  100% { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+/* ----- 화면 깜빡임 효과 ----- */
+.screen-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+
+.screen-flash.flash-red {
+  background: radial-gradient(circle, rgba(255, 0, 0, 0.6) 0%, rgba(200, 0, 0, 0.3) 100%);
+  opacity: 1;
+  animation: flashFade 0.15s ease-out 4 alternate;
+}
+
+@keyframes flashFade {
+  0% { opacity: 0.8; }
+  100% { opacity: 0.1; }
+}
+
+.screen-flash.flash-gold {
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.4) 0%, transparent 70%);
+  opacity: 1;
+  animation: flashFade 0.2s ease-out 2 alternate;
+}
+
+/* ----- 라운드 결과 화면 ----- */
+.round-result-window {
+  max-width: 520px;
+}
+
+.round-result-content {
+  margin-bottom: 16px;
+}
+
+.round-result-player {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  background: rgba(0, 0, 40, 0.4);
+  border: 1px solid rgba(74, 74, 224, 0.2);
+  border-radius: 4px;
+  font-size: 10px;
+  gap: 10px;
+}
+
+.round-result-player.hatched {
+  border-color: var(--danger);
+  background: rgba(100, 0, 0, 0.3);
+}
+
+.round-result-player .player-color {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3);
+  flex-shrink: 0;
+}
+
+.round-result-player .result-label {
+  margin-left: auto;
+  font-size: 9px;
+}
+
+.round-result-player .result-label.label-hatch {
+  color: var(--danger);
+}
+
+.round-result-player .result-label.label-safe {
+  color: var(--accent-green);
+}
+
+.round-next-info {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 12px;
+}
+
+/* ----- 최종 결과 화면 ----- */
+.final-window {
+  max-width: 580px;
+}
+
+.final-ranking {
+  margin-bottom: 16px;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  margin-bottom: 6px;
+  background: rgba(0, 0, 40, 0.4);
+  border: 1px solid rgba(74, 74, 224, 0.2);
+  border-radius: 4px;
+  font-size: 10px;
+  gap: 10px;
+  transition: all 0.3s;
+}
+
+.rank-row.rank-1 {
+  border-color: var(--gold);
+  background: rgba(255, 215, 0, 0.1);
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.15);
+}
+
+.rank-row.rank-2 {
+  border-color: var(--silver);
+  background: rgba(192, 192, 192, 0.05);
+}
+
+.rank-row.rank-3 {
+  border-color: var(--bronze);
+  background: rgba(205, 127, 50, 0.05);
+}
+
+.rank-row.rank-last {
+  border-color: var(--danger);
+  background: rgba(255, 0, 0, 0.08);
+}
+
+.rank-row .rank-num {
+  min-width: 30px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.rank-row .player-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3);
+  flex-shrink: 0;
+}
+
+.rank-row .rank-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rank-row .rank-stats {
+  font-size: 8px;
+  color: var(--text-dim);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rank-row.is-player {
+  border-width: 2px;
+  border-color: var(--accent);
+}
+
+.rank-row.is-player .rank-name::after {
+  content: ' ⭐';
+}
+
+.final-awards {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.award-badge {
+  background: var(--rpg-bg);
+  border: 2px solid var(--rpg-border-inner);
+  padding: 10px 16px;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 9px;
+  line-height: 1.8;
+}
+
+.award-badge .award-icon {
+  font-size: 24px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ----- 화면 전환 애니메이션 ----- */
+.screen-enter {
+  animation: screenEnter 0.4s ease-out;
+}
+
+@keyframes screenEnter {
+  0% { opacity: 0; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.screen-exit {
+  animation: screenExit 0.3s ease-in forwards;
+}
+
+@keyframes screenExit {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ----- 스크롤바 (쯔꾸르 스타일) ----- */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--rpg-border-inner);
+  border-radius: 4px;
+}
+
+/* ----- 반응형 ----- */
+@media (max-width: 600px) {
+  .game-title {
+    font-size: 22px;
+  }
+
+  .title-accent {
+    font-size: 28px;
+  }
+
+  .rpg-btn {
+    width: 240px;
+    font-size: 12px;
+    padding: 12px 24px;
+  }
+
+  .title-info {
+    gap: 8px;
+    font-size: 8px;
+  }
+
+  #hud {
+    font-size: 9px;
+    gap: 8px;
+  }
+
+  #hud-timer {
+    font-size: 14px;
+  }
+
+  .rpg-window {
+    padding: 16px 20px;
+  }
+
+  .rpg-window-title {
+    font-size: 13px;
+  }
+
+  .hatch-text {
+    font-size: 18px;
+  }
+}

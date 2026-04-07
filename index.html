@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="쯔꾸르 스타일 레트로 범퍼카 서바이벌 게임 - 에일리언 알을 피하라!">
+  <meta name="theme-color" content="#e94560">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <title>에일리언 알 돌리기</title>
+</head>
+<body>
+  <!-- ===== 시작 화면 ===== -->
+  <div id="screen-title" class="screen active">
+    <div class="title-container">
+      <div class="title-bg-animation"></div>
+      <div class="title-content">
+        <div class="title-egg-anim">
+          <span class="egg-icon bounce">🥚</span>
+          <span class="alien-icon peek">👾</span>
+        </div>
+        <h1 class="game-title">에일리언<br><span class="title-accent">알 돌리기</span></h1>
+        <p class="title-subtitle">30초 안에 알을 넘겨라!</p>
+        <div class="title-info">
+          <span>👥 20명</span>
+          <span>🎮 4라운드</span>
+          <span>🥚 4개의 알</span>
+        </div>
+        <button id="btn-start" class="rpg-btn rpg-btn-primary">
+          <span class="btn-icon">▶</span> 게임 시작
+        </button>
+        <button id="btn-how" class="rpg-btn rpg-btn-secondary">
+          <span class="btn-icon">📖</span> 게임 방법
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 게임 방법 화면 ===== -->
+  <div id="screen-how" class="screen">
+    <div class="rpg-window how-to-window">
+      <div class="rpg-window-title">📖 게임 방법</div>
+      <div class="how-to-content">
+        <div class="how-section">
+          <h3>🎯 목표</h3>
+          <p>에일리언 알을 남에게 넘기고, 부화를 피하라!</p>
+        </div>
+        <div class="how-section">
+          <h3>🕹️ 조작</h3>
+          <p>PC: WASD 또는 방향키</p>
+          <p>모바일: 화면 터치 조이스틱</p>
+        </div>
+        <div class="how-section">
+          <h3>🥚 알 규칙</h3>
+          <p>• 충돌하면 알이 상대에게 이동</p>
+          <p>• 알을 받으면 3초간 이동 금지</p>
+          <p>• 30초 후 알이 부화! (에일리언 등장)</p>
+        </div>
+        <div class="how-section">
+          <h3>🎁 아이템</h3>
+          <p>• 🛡️ 반사 실드 - 알 반사</p>
+          <p>• ⚡ 스피드업 - 속도 2배</p>
+          <p>• 🥚 저주의 알 - 알 추가 생성</p>
+          <p>• 🔄 리버스 - 조작 반전</p>
+        </div>
+        <button id="btn-how-back" class="rpg-btn rpg-btn-primary">돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 게임 플레이 화면 ===== -->
+  <div id="screen-game" class="screen">
+    <canvas id="game-canvas"></canvas>
+    <!-- HUD 오버레이 -->
+    <div id="hud">
+      <div id="hud-round" class="hud-item">라운드 1/4</div>
+      <div id="hud-timer" class="hud-item timer-urgent">30</div>
+      <div id="hud-eggs" class="hud-item">🥚 ×0</div>
+      <div id="hud-item-active" class="hud-item hud-item-slot"></div>
+    </div>
+    <!-- 모바일 조이스틱 -->
+    <div id="joystick-zone">
+      <div id="joystick-base">
+        <div id="joystick-thumb"></div>
+      </div>
+    </div>
+    <!-- 라운드 시작 카운트 오버레이 -->
+    <div id="overlay-countdown" class="overlay">
+      <div class="countdown-text"></div>
+    </div>
+    <!-- 스턴 오버레이 -->
+    <div id="overlay-stun" class="overlay overlay-stun">
+      <div class="stun-text">💫 스턴! 3초간 이동 불가 💫</div>
+    </div>
+    <!-- 알 부화 오버레이 -->
+    <div id="overlay-hatch" class="overlay overlay-hatch">
+      <div class="hatch-content">
+        <div class="hatch-alien">👾</div>
+        <div class="hatch-text">에일리언 부화!!</div>
+      </div>
+    </div>
+    <!-- 아이템 획득 알림 -->
+    <div id="item-notify" class="item-notify"></div>
+  </div>
+
+  <!-- ===== 라운드 결과 화면 ===== -->
+  <div id="screen-round-result" class="screen">
+    <div class="rpg-window round-result-window">
+      <div class="rpg-window-title" id="round-result-title">라운드 1 결과</div>
+      <div id="round-result-content" class="round-result-content"></div>
+      <div id="round-result-next" class="round-next-info">다음 라운드까지 <span id="next-round-timer">5</span>초</div>
+    </div>
+  </div>
+
+  <!-- ===== 최종 결과 화면 ===== -->
+  <div id="screen-final" class="screen">
+    <div class="rpg-window final-window">
+      <div class="rpg-window-title">🏆 최종 결과</div>
+      <div id="final-ranking" class="final-ranking"></div>
+      <div id="final-awards" class="final-awards"></div>
+      <button id="btn-restart" class="rpg-btn rpg-btn-primary">
+        <span class="btn-icon">🔄</span> 다시 시작
+      </button>
+    </div>
+  </div>
+
+  <!-- 전체 화면 효과 레이어 -->
+  <div id="screen-flash" class="screen-flash"></div>
+
+  <script src="js/effects.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/egg.js"></script>
+  <script src="js/item.js"></script>
+  <script src="js/collision.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ranking.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
