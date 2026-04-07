@@ -291,12 +291,14 @@ const Game = (() => {
       return !p.isDead;
     });
 
-    // 알전체 부화 or 타이머 종료 → 라운드 종료
+    // 전체 각성 or 타이머 종료 → 라운드 종료
     if (roundTimer <= 0) {
-      // 남은 알도 강제 부화
+      // 남은 아기도 강제 각성
       for (const egg of eggs) {
         if (!egg.hatched && egg.owner) {
           egg.hatched = true;
+          egg.hatching = true;
+          egg.hatchAnimTimer = 2500; // 강제 각성 연출 추가
           egg.owner.hatchCount++;
           egg.owner._roundHatched = true;
           egg.owner.showEmote('😱💀', 3000);
@@ -384,17 +386,26 @@ const Game = (() => {
       p.draw(ctx, camX, camY);
     }
 
-    // 부화된 에일리언 (각성 성체) 표시
+    // 부화된 에일리언 (각성 성체) 대폭 확대 표시
     for (const egg of eggs) {
       if (!egg.hatched || !egg.owner) continue;
       if (egg.hatchAnimTimer > 0) {
         egg.hatchAnimTimer -= 16;
         const sx = egg.owner.x - camX;
         const sy = egg.owner.y - camY;
-        const scale = Math.min(1.5, (2500 - egg.hatchAnimTimer) / 500); // 1.5배로 크게 표시
+
+        // 커지면서 나타나는 연출 (최대 4배)
+        const elapsed = 2500 - egg.hatchAnimTimer;
+        const scale = Math.min(4.0, elapsed / 500); 
+        
         ctx.save();
-        ctx.translate(sx, sy - 40);
+        ctx.translate(sx, sy - 50); // 위로 솟는 위치 조정
         ctx.scale(scale, scale);
+        
+        // 마지막 끝날 때 흔적을 지우기 위해 페이드 아웃
+        if (egg.hatchAnimTimer < 300) {
+            ctx.globalAlpha = egg.hatchAnimTimer / 300;
+        }
         
         const alienImg = ALIEN_IMAGES[egg.imageIndex];
         const imgSize = 48;
