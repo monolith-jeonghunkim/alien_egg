@@ -291,24 +291,43 @@ const Game = (() => {
       return !p.isDead;
     });
 
-    // 전체 각성 or 타이머 종료 → 라운드 종료
+    // 전체 각성 or 타이머 종료 → 각성 연출 후 라운드 종료
     if (roundTimer <= 0) {
       // 남은 아기도 강제 각성
+      let hasHatchingEggs = false;
       for (const egg of eggs) {
         if (!egg.hatched && egg.owner) {
           egg.hatched = true;
           egg.hatching = true;
-          egg.hatchAnimTimer = 2500; // 강제 각성 연출 추가
+          egg.hatchAnimTimer = 3000; // 3초 각성 연출
           egg.owner.hatchCount++;
           egg.owner._roundHatched = true;
           egg.owner.showEmote('😱💀', 3000);
-          for (let i = 0; i < 30; i++) {
+          hasHatchingEggs = true;
+          for (let i = 0; i < 40; i++) {
             hatchParticles.push(new HatchParticle(egg.owner.x, egg.owner.y));
           }
         }
       }
       anyHatched = true;
-      endRound();
+      
+      // 각성 연출 루프 실행 후 endRound() 호출
+      if (hasHatchingEggs) {
+        running = false;
+        if (animFrameId) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+        Effects.playHatch();
+        Effects.vibrateHatch();
+        Effects.flashRed();
+        Effects.screenShake(12, 800);
+        runHatchAnimation(() => {
+          endRound();
+        });
+      } else {
+        endRound();
+      }
       return;
     }
 
@@ -394,28 +413,35 @@ const Game = (() => {
         const sx = egg.owner.x - camX;
         const sy = egg.owner.y - camY;
 
-        // 커지면서 나타나는 연출 (최대 4배)
-        const elapsed = 2500 - egg.hatchAnimTimer;
-        const scale = Math.min(4.0, elapsed / 500); 
+        // 0 → 5배로 확대 (easeOutCubic)
+        const progress = Math.min(1, (3000 - egg.hatchAnimTimer) / 1500);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const scale = easeOut * 5.0;
         
+        // 페이드 아웃 (마지막 500ms)
+        let alpha = 1;
+        if (egg.hatchAnimTimer < 500) {
+          alpha = Math.max(0, egg.hatchAnimTimer / 500);
+        }
+
         ctx.save();
-        ctx.translate(sx, sy - 50); // 위로 솟는 위치 조정
+        ctx.globalAlpha = alpha;
+        ctx.translate(sx, sy - 30 * easeOut); // 위로 솟아오르는 효과
         ctx.scale(scale, scale);
         
-        // 마지막 끝날 때 흔적을 지우기 위해 페이드 아웃
-        if (egg.hatchAnimTimer < 300) {
-            ctx.globalAlpha = egg.hatchAnimTimer / 300;
-        }
+        // 빨간 글로우 효과
+        ctx.shadowColor = 'rgba(255, 0, 0, 0.8)';
+        ctx.shadowBlur = 30 * easeOut;
         
         const alienImg = ALIEN_IMAGES[egg.imageIndex];
         const imgSize = 48;
         if (alienImg && alienImg.complete) {
-            ctx.drawImage(alienImg, -imgSize / 2, -imgSize / 2, imgSize, imgSize);
+          ctx.drawImage(alienImg, -imgSize / 2, -imgSize / 2, imgSize, imgSize);
         } else {
-            ctx.font = '28px serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('👾', 0, 0);
+          ctx.font = '28px serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('👾', 0, 0);
         }
         ctx.restore();
       }
@@ -433,6 +459,115 @@ const Game = (() => {
       ctx.fillStyle = vignette;
       ctx.fillRect(0, 0, stageW, stageH);
     }
+  }
+
+  // ── 각성 연출 전용 애니메이션 루프 ──
+  function runHatchAnimation(onComplete) {
+    const ANIM_DURATION = 3000; // 3초 연출
+    let elapsed = 0;
+    let lastTime = performance.now();
+
+    function animFrame(now) {
+      const dt = now - lastTime;
+      lastTime = now;
+      elapsed += dt;
+
+      const camX = 0;
+      const camY = 0;
+
+      // 배경 렌더링 (정지 상태)
+      ctx.clearRect(0, 0, stageW, stageH);
+      if (tileCanvas) {
+        ctx.drawImage(tileCanvas, 0, 0);
+      } else {
+        ctx.fillStyle = '#1a2a1a';
+        ctx.fillRect(0, 0, stageW, stageH);
+      }
+
+      // 아이템 스팟
+      for (const spot of itemSpots) {
+        spot.draw(ctx, camX, camY);
+      }
+
+      // 플레이어 (정지 상태 그리기)
+      for (const player of players) {
+        player.draw(ctx, camX, camY);
+      }
+
+      // 파티클
+      hatchParticles = hatchParticles.filter(p => {
+        p.update(dt);
+        return !p.isDead;
+      });
+      for (const p of hatchParticles) {
+        p.draw(ctx, camX, camY);
+      }
+
+      // ── 화면 전체 어둡게 (시네마틱) ──
+      const dimAlpha = Math.min(0.6, elapsed / 1000);
+      ctx.fillStyle = `rgba(0, 0, 0, ${dimAlpha})`;
+      ctx.fillRect(0, 0, stageW, stageH);
+
+      // ── 각 부화된 알의 성체 외계인 확대 연출 ──
+      for (const egg of eggs) {
+        if (!egg.hatched || !egg.owner) continue;
+
+        const sx = egg.owner.x - camX;
+        const sy = egg.owner.y - camY;
+
+        // 0 → 5배로 확대 (easeOutBack 느낌)
+        const progress = Math.min(1, elapsed / 1500);
+        const easeOut = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+        const scale = easeOut * 5.0;
+
+        // 페이드 아웃 (마지막 500ms)
+        let alpha = 1;
+        if (elapsed > ANIM_DURATION - 500) {
+          alpha = Math.max(0, (ANIM_DURATION - elapsed) / 500);
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(sx, sy - 30 * easeOut); // 위로 솟아오르는 효과
+        ctx.scale(scale, scale);
+
+        // 빨간 글로우 효과
+        ctx.shadowColor = 'rgba(255, 0, 0, 0.8)';
+        ctx.shadowBlur = 30 * easeOut;
+
+        const alienImg = ALIEN_IMAGES[egg.imageIndex];
+        const imgSize = 48;
+        if (alienImg && alienImg.complete) {
+          ctx.drawImage(alienImg, -imgSize / 2, -imgSize / 2, imgSize, imgSize);
+        } else {
+          ctx.font = '28px serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('👾', 0, 0);
+        }
+        ctx.restore();
+      }
+
+      // 빨간 비네트 펄스
+      const pulseIntensity = 0.3 + Math.sin(elapsed / 150) * 0.15;
+      const vignette = ctx.createRadialGradient(
+        stageW / 2, stageH / 2, stageW * 0.2,
+        stageW / 2, stageH / 2, stageW * 0.7
+      );
+      vignette.addColorStop(0, 'transparent');
+      vignette.addColorStop(1, `rgba(200, 0, 0, ${pulseIntensity})`);
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, stageW, stageH);
+
+      if (elapsed < ANIM_DURATION) {
+        requestAnimationFrame(animFrame);
+      } else {
+        // 연출 끝 → endRound 호출
+        if (onComplete) onComplete();
+      }
+    }
+
+    requestAnimationFrame(animFrame);
   }
 
   function endRound() {

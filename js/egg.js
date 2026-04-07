@@ -52,7 +52,7 @@ class Egg {
     if (this.hatchTimer <= 0 && !this.hatched) {
       this.hatched = true;
       this.hatching = true;
-      this.hatchAnimTimer = 2500;  // 부화 연출 시간
+      this.hatchAnimTimer = 3000;  // 각성 연출 시간 (3초)
       return true;  // 부화 이벤트 발생
     }
 
